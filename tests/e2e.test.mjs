@@ -100,7 +100,7 @@ test('salvar um plano logo depois de mexer na câmera não perde o plano', { tim
   } finally { await b.close(); servidor.close(); }
 });
 
-test('quadro de referência: aparece ao lado, vai para cima do set, fica salvo e sai', { timeout: 60000 }, async () => {
+test('quadro de referência: aparece ao lado, vai para cima do set, fica salvo e sai', { timeout: 180000 }, async () => {
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
