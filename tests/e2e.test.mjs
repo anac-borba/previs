@@ -109,6 +109,8 @@ test('quadro de referência: aparece ao lado, vai para cima do set, fica salvo e
     const abrir = async () => { await p.goto(`http://localhost:${servidor.address().port}/`); await p.waitForSelector('html[data-pronto]'); };
     await abrir();
     await p.click('[data-painel=referencia]');
+    await p.waitForSelector('#vRef:not([hidden])');
+    await p.click('#refRemover');
     await p.setInputFiles('#refArquivo', { name: 'ruim.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nada') });
     await p.waitForSelector('.lm-aviso.on');
     assert.ok(await p.isHidden('#vRef'));

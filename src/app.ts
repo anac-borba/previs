@@ -1,5 +1,5 @@
 import { addToProject, removeFromProject, novoId, type Plano, type Projeto } from 'cor-cinema';
-import { esc, imagem, iniciar, miniatura, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, arquivoParaDataUrl, miniatura, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
 import * as O from './optica';
 import { ESQUEMAS, posicionar, razaoDeContraste, diagramaSvg, type Funcao } from './luz';
 import { shootingOrder, toOtio } from 'cor-cinema';
@@ -719,6 +719,7 @@ function salvarLocal() {
 
 function carregar(dados: any) {
   if (!dados || !Array.isArray(dados.itens)) return false;
+  cenaDeExemplo = false;
   const itens = dados.itens.filter((i: any) => i && Number.isFinite(i.id) && Number.isFinite(i.x) && Number.isFinite(i.z) && ['ator', 'luz', 'objeto'].includes(i.tipo));
   Object.assign(estado.camera, dados.camera || {});
   if (!O.CAMERAS.some((c) => c.id === estado.camera.sensor) && !O.SENSORES[estado.camera.sensor]) estado.camera.sensor = 'alexa35';
@@ -740,17 +741,28 @@ function carregar(dados: any) {
   return true;
 }
 
+let cenaDeExemplo = false;
+
 function cenaExemplo() {
-  adicionar('ator', { nome: 'Marta', x: -0.98, z: 0.4, rot: -90, altura: 1.68, cor: '#8a4b40', pose: 'sentado', corpo: 'feminino' });
-  adicionar('ator', { nome: 'Davi', x: 0.98, z: 0.4, rot: 90, altura: 1.78, cor: '#44566a', pose: 'sentado', corpo: 'masculino' });
-  adicionar('objeto', { nome: t('mesa'), x: 0, z: 0.4, largura: 1.5, profundidade: 0.9, altura: 0.765, cor: '#5a3d2a', forma: 'mesaPosta' });
-  adicionar('objeto', { nome: `${t('cadeira')} 1`, x: -1.02, z: 0.4, rot: -90, largura: 0.44, profundidade: 0.44, altura: 0.95, cor: '#3b2a20', forma: 'cadeira' });
-  adicionar('objeto', { nome: `${t('cadeira')} 2`, x: 1.02, z: 0.4, rot: 90, largura: 0.44, profundidade: 0.44, altura: 0.95, cor: '#3b2a20', forma: 'cadeira' });
-  adicionar('objeto', { nome: t('pendente'), x: 0, z: 0.4, largura: 0.4, altura: 2.35, cor: '#1d1f1f', forma: 'luminaria' });
-  adicionar('luz', { nome: t('principal'), x: 2.7, z: 2.8, altura: 2.6, kelvin: 3200, intensidade: 1.15, abertura: 29, funcao: 'principal', mira: [-0.6, 1, 0.2] });
-  adicionar('luz', { nome: t('pendente'), x: 0, z: 0.4, altura: 2.2, kelvin: 3000, intensidade: 1.4, abertura: 60, funcao: 'pratico', difusa: true, mira: [0, 0.7, 0.4] });
-  adicionar('luz', { nome: t('janelaLuz'), x: -3.9, z: -2, altura: 2.7, kelvin: 7000, intensidade: 2, abertura: 34, funcao: 'janela', difusa: true, mira: [0, 1.1, 0.3] });
+  Object.assign(estado.camera, { x: 0, z: 4, altura: 2.2, pan: 0, tilt: -12, roll: 0, focal: 35, sensor: 'alexa35', lente: 'livre', proporcao: '1.37:1' });
+  adicionar('ator', { nome: t('inventor'), x: -0.55, z: 0, rot: -150, altura: 1.74, cor: '#1a1917', pose: 'pe', corpo: 'masculino' });
+  adicionar('ator', { nome: t('robo'), x: 0.36, z: -2.2, rot: 180, altura: 1.7, cor: '#6f6f6d', pele: '#7c7c7a', pose: 'sentado', corpo: 'feminino' });
+  adicionar('objeto', { nome: t('cadeira'), x: 0.36, z: -2.24, rot: 180, largura: 0.6, profundidade: 0.44, altura: 1, cor: '#1c1c1c', forma: 'cadeira' });
+  adicionar('objeto', { nome: t('capsula'), x: 0, z: 0.72, largura: 1.75, profundidade: 0.38, altura: 1.02, cor: '#5a5a56', forma: 'cilindro' });
+  adicionar('objeto', { nome: t('esfera'), x: -0.08, z: -0.5, largura: 0.3, profundidade: 0.3, altura: 2.2, cor: '#a5a5a2', forma: 'esfera' });
+  adicionar('objeto', { nome: t('parede'), x: 0, z: -3.6, largura: 9, profundidade: 0.1, altura: 4, cor: '#121211', forma: 'caixa' });
+  adicionar('luz', { nome: t('principal'), x: 2.6, z: 2.6, altura: 3.4, kelvin: 5600, intensidade: 1.15, abertura: 20, funcao: 'principal', mira: [-0.1, 1.05, 0.2] });
+  adicionar('luz', { nome: t('robo'), x: -1.8, z: 0.6, altura: 3, kelvin: 5600, intensidade: 1, abertura: 11, funcao: 'contraluz', mira: [0.36, 0.9, -2.2] });
   selecionado = null;
+  cenaDeExemplo = true;
+  void quadroDoExemplo();
+}
+
+async function quadroDoExemplo() {
+  const foto = await fetch('exemplos/laboratorio.jpg').then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+  if (!foto || !cenaDeExemplo || estado.referencia) return;
+  estado.referencia = { imagem: await arquivoParaDataUrl(foto), modo: 'lado', opacidade: 50 };
+  mostrarReferencia();
 }
 
 function redimensionar() {
@@ -792,7 +804,7 @@ $('refArquivo').addEventListener('change', async (e) => {
     mostrarReferencia(); salvarLocal();
   } catch { avisar(t('refRuim')); }
 });
-$('refRemover').addEventListener('click', () => { estado.referencia = null; mostrarReferencia(); salvarLocal(); });
+$('refRemover').addEventListener('click', () => { cenaDeExemplo = false; estado.referencia = null; mostrarReferencia(); salvarLocal(); });
 $('refModo').addEventListener('change', (e) => { estado.referencia!.modo = (e.target as HTMLSelectElement).value as Referencia['modo']; mostrarReferencia(); salvarLocal(); });
 $('refOpacidade').addEventListener('input', (e) => { estado.referencia!.opacidade = +(e.target as HTMLInputElement).value; mostrarReferencia(); salvarLocal(); });
 
